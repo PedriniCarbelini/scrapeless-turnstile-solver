@@ -27,16 +27,15 @@ All three end the same way: a `cf_clearance` cookie is set on a passing browser.
 ## Quickstart
 
 ```bash
-npm install puppeteer-core @scrapeless-ai/sdk   # or playwright-core
-export SCRAPELESS_API_KEY=sk_...                 # free key at https://app.scrapeless.com
+npm install puppeteer-core        # or playwright-core
+export SCRAPELESS_API_KEY=sk_...   # free key at https://app.scrapeless.com
 node examples/turnstile-puppeteer.js
 ```
 
-The whole integration is the connection URL plus one auto-solve call:
+Turnstile is solved **automatically during render** — there is no explicit solve call. You navigate, then wait for the Turnstile token as the resolution signal ([per the docs](https://docs.scrapeless.com/en/scraping-browser/features/advanced-privacy-anti-detection/supported-captchas/)):
 
 ```javascript
 import puppeteer from "puppeteer-core";
-import { createPuppeteerCDPSession } from "@scrapeless-ai/sdk";
 
 const params = new URLSearchParams({
   token: process.env.SCRAPELESS_API_KEY,
@@ -47,11 +46,11 @@ const browser = await puppeteer.connect({
   browserWSEndpoint: `wss://browser.scrapeless.com/api/v2/browser?${params}`,
 });
 const page = await browser.newPage();
-
-// Arm the built-in solver, then navigate — Turnstile clears during render.
-const cdp = await createPuppeteerCDPSession(page);
-await cdp.solveCaptcha({ timeout: 60000 }).catch(() => {});
 await page.goto(TARGET, { waitUntil: "domcontentloaded" });
+
+// Auto-solved during render; wait for the token to confirm it resolved.
+await page.waitForFunction(() => window.turnstile && window.turnstile.getResponse());
+const token = await page.evaluate(() => window.turnstile.getResponse());
 ```
 
 ---

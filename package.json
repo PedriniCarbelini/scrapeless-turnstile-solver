@@ -4,7 +4,6 @@
   "type": "module",
   "description": "Clear Cloudflare Turnstile with the Scrapeless anti-detection cloud browser, driven by Puppeteer or Playwright.",
   "dependencies": {
-    "@scrapeless-ai/sdk": "latest",
     "puppeteer-core": "latest",
     "playwright-core": "latest"
   }
